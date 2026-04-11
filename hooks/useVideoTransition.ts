@@ -47,12 +47,13 @@ export function useVideoTransition(
     const tween = gsap.to(videoEl, {
       scale: scaleTarget,
       y: deltaY,
+      force3D: true,
       ease: "none",
       scrollTrigger: {
         trigger: triggerEl,
         start: "bottom bottom",
         end,
-        scrub: true,
+        scrub: 0.4,
       },
     });
 
