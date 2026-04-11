@@ -1,11 +1,15 @@
 "use client";
 
 import { useAnimate } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Section } from "@/app/page";
 import { Navigation } from "./Navigation";
 import { WeeklyStats } from "./WeeklyStats";
 import { HeroText } from "./HeroText";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const ROTATE_WORDS = [
   "HAPPEN",
@@ -20,6 +24,8 @@ export function PageContent({ sections }: { sections: Section[] }) {
   const [scope, animate] = useAnimate();
   const [introComplete, setIntroComplete] = useState(false);
   const [currentWord, setCurrentWord] = useState(ROTATE_WORDS[0]);
+  const videoRef = useRef<HTMLDivElement>(null);
+  const landingRef = useRef<HTMLDivElement>(null);
 
   // Intro sequence
   useEffect(() => {
@@ -111,6 +117,42 @@ export function PageContent({ sections }: { sections: Section[] }) {
     };
   }, [introComplete, animate]);
 
+  // GSAP scroll-based video scale animation
+  useEffect(() => {
+    if (!introComplete) return;
+
+    const videoEl = videoRef.current;
+    const landingEl = landingRef.current;
+    if (!videoEl || !landingEl) return;
+
+    // Measure positions at current scroll (delta is scroll-independent)
+    const videoRect = videoEl.getBoundingClientRect();
+    const landingRect = landingEl.getBoundingClientRect();
+
+    const scaleTarget = landingRect.width / videoRect.width;
+    const deltaY =
+      landingRect.top +
+      landingRect.height / 2 -
+      (videoRect.top + videoRect.height / 2);
+
+    const tween = gsap.to(videoEl, {
+      scale: scaleTarget,
+      y: deltaY,
+      ease: "none",
+      scrollTrigger: {
+        trigger: scope.current,
+        start: "bottom bottom",
+        end: "bottom 20%",
+        scrub: true,
+      },
+    });
+
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [introComplete]);
+
   return (
     <>
       {/* Fixed Navigation — top right */}
@@ -128,9 +170,10 @@ export function PageContent({ sections }: { sections: Section[] }) {
         </div>
 
         {/* Video Section */}
-        <div className="flex-1 min-h-0 flex items-center justify-center w-full">
+        <div className="flex-1 min-h-0 flex items-center justify-center w-full [container-type:size]">
           <div
-            className="video-outer relative w-full max-w-4xl aspect-2/1 max-h-full rounded-2xl overflow-hidden"
+            ref={videoRef}
+            className="video-outer relative z-10 aspect-2/1 w-[min(100%,calc(100cqh*2))] rounded-2xl overflow-hidden"
             style={{ clipPath: "inset(0 100% 0 0)" }}
           >
             <div
@@ -169,6 +212,19 @@ export function PageContent({ sections }: { sections: Section[] }) {
         {/* Hero Text */}
         <HeroText startAnimation={introComplete} />
       </main>
+
+      {/* Video landing area */}
+      <div className="w-full px-4 max-w-7xl mx-auto py-4">
+        <div ref={landingRef} className="aspect-2/1 w-full rounded-2xl" />
+      </div>
+
+      {/* About Section */}
+      <section className="w-full px-4 max-w-7xl mx-auto py-16">
+        <h2 className="text-4xl font-bold uppercase">ABOUT</h2>
+        <p className="mt-4 text-lg text-muted">
+          Placeholder for the about section.
+        </p>
+      </section>
     </>
   );
 }
