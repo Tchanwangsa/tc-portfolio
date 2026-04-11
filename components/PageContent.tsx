@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { Section } from "@/app/page";
 import { Navigation } from "./Navigation";
 import { HeroContent } from "./hero/HeroContent";
+import { AboutContent } from "./about/AboutContent";
 
 export function PageContent({ sections }: { sections: Section[] }) {
   const [introComplete, setIntroComplete] = useState(false);
@@ -23,13 +24,7 @@ export function PageContent({ sections }: { sections: Section[] }) {
         handleIntroComplete={handleIntroComplete}
       />
 
-      {/* About Section */}
-      <section className="w-full px-4 max-w-7xl mx-auto py-16">
-        <h2 className="text-4xl font-bold uppercase">ABOUT</h2>
-        <p className="mt-4 text-lg text-muted">
-          Placeholder for the about section.
-        </p>
-      </section>
+      <AboutContent />
     </>
   );
 }

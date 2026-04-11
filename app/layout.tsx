@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Mono, Roboto_Condensed } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
 const dmMono = DM_Mono({
@@ -11,6 +12,12 @@ const dmMono = DM_Mono({
 const robotoCondensed = Roboto_Condensed({
   variable: "--font-roboto-condensed",
   subsets: ["latin"],
+});
+
+const cabinetGrotesk = localFont({
+  src: "./fonts/CabinetGrotesk-Variable.woff2",
+  variable: "--font-cabinet-grotesk",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -26,7 +33,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${dmMono.variable} ${robotoCondensed.variable} h-full antialiased`}
+      className={`${dmMono.variable} ${robotoCondensed.variable} ${cabinetGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

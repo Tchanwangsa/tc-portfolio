@@ -61,7 +61,7 @@ export function HeroText({
   }, [animate, startAnimation]);
 
   return (
-    <div ref={scope} className="flex flex-col items-start w-full gap-1.5 pb-8">
+    <div ref={scope} className="flex flex-col items-start w-full gap-1.5 pb-2">
       {/* LAST UPDATED — LINE — DATE */}
       <div className="flex gap-4 w-full justify-between items-center">
         <div className="overflow-hidden shrink-0">

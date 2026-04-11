@@ -20,7 +20,7 @@ export function HeroContent({
     <>
       <main
         ref={heroRef}
-        className="flex flex-col h-screen w-full gap-8 px-4 max-w-7xl mx-auto"
+        className="flex flex-col h-screen w-full gap-8 px-4 max-w-7xl mx-auto font-display"
       >
         {/* Weekly Stats */}
         <div className="flex w-full py-4 uppercase">
@@ -35,7 +35,7 @@ export function HeroContent({
       </main>
 
       {/* Video landing area */}
-      <div className="w-full px-4 max-w-7xl mx-auto py-8">
+      <div className="w-full px-4 max-w-7xl mx-auto py-4">
         <div ref={landingRef} className="aspect-2/1 w-full rounded-2xl" />
       </div>
     </>

@@ -12,6 +12,16 @@ const ROTATE_WORDS = [
   "WORK",
   "INTERESTING",
   "FUN",
+  "INTERACTIVE",
+  "EXPERIMENTAL",
+  "USEFUL",
+  "ENGAGING",
+  "INNOVATIVE",
+  "CREATIVE",
+  "EXCITING",
+  "DYNAMIC",
+  "IMMERSIVE",
+  "CAPTIVATING",
 ];
 
 interface HeroVideoProps {
