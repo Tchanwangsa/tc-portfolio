@@ -9,11 +9,12 @@ const STATS = [
   { value: 67, label: "LINES" },
 ];
 
-export function WeeklyStats() {
+export function WeeklyStats({ startAnimation = true }: { startAnimation?: boolean }) {
   const [scope, animate] = useAnimate();
   const [counts, setCounts] = useState([0, 0, 0]);
 
   useEffect(() => {
+    if (!startAnimation) return;
     const run = async () => {
       // Flip the block upwards on load
       await animate(
@@ -42,7 +43,7 @@ export function WeeklyStats() {
     };
 
     run();
-  }, [animate]);
+  }, [animate, startAnimation]);
 
   return (
     <div ref={scope} className="flex gap-6 h-fit overflow-hidden">

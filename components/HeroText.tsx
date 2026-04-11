@@ -4,10 +4,11 @@ import { useAnimate } from "framer-motion";
 import { useEffect } from "react";
 import { Logo } from "./Logo";
 
-export function HeroText() {
+export function HeroText({ startAnimation = true }: { startAnimation?: boolean }) {
   const [scope, animate] = useAnimate();
 
   useEffect(() => {
+    if (!startAnimation) return;
     const run = async () => {
       // 1. Name flips upwards + line draws simultaneously
       await Promise.all([
@@ -53,7 +54,7 @@ export function HeroText() {
     };
 
     run();
-  }, [animate]);
+  }, [animate, startAnimation]);
 
   return (
     <div ref={scope} className="flex flex-col items-start w-full gap-1.5 pb-8">
