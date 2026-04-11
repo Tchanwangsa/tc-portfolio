@@ -4,7 +4,11 @@ import { useAnimate } from "framer-motion";
 import { useEffect } from "react";
 import { Logo } from "./Logo";
 
-export function HeroText({ startAnimation = true }: { startAnimation?: boolean }) {
+export function HeroText({
+  startAnimation = true,
+}: {
+  startAnimation?: boolean;
+}) {
   const [scope, animate] = useAnimate();
 
   useEffect(() => {
@@ -98,7 +102,7 @@ export function HeroText({ startAnimation = true }: { startAnimation?: boolean }
         >
           <div className="flex items-start gap-2">
             <span>TANAT</span>
-            <Logo className="w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-10" />
+            <Logo className="mt-2 w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-10" />
           </div>
           <span>CHANWANGSA</span>
         </h1>
