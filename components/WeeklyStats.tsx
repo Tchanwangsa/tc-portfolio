@@ -4,12 +4,16 @@ import { useAnimate } from "framer-motion";
 import { useEffect, useState } from "react";
 
 const STATS = [
-  { value: 67, label: "KM RAN" },
+  { value: 67, label: "KMS RAN" },
   { value: 67, label: "COMMITS" },
-  { value: 67, label: "LINES" },
+  { value: 67, label: "HRS LISTENED" },
 ];
 
-export function WeeklyStats({ startAnimation = true }: { startAnimation?: boolean }) {
+export function WeeklyStats({
+  startAnimation = true,
+}: {
+  startAnimation?: boolean;
+}) {
   const [scope, animate] = useAnimate();
   const [counts, setCounts] = useState([0, 0, 0]);
 
@@ -20,7 +24,7 @@ export function WeeklyStats({ startAnimation = true }: { startAnimation?: boolea
       await animate(
         ".stats-inner",
         { y: ["100%", "0%"] },
-        { duration: 0.7, ease: [0.16, 1, 0.3, 1] }
+        { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
       );
 
       // Count up from 0 → target value

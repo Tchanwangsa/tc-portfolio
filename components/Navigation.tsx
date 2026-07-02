@@ -4,7 +4,13 @@ import { Section } from "@/app/page";
 import { useAnimate } from "framer-motion";
 import { useEffect } from "react";
 
-export function Navigation({ sections, startAnimation = true }: { sections: Section[]; startAnimation?: boolean }) {
+export function Navigation({
+  sections,
+  startAnimation = true,
+}: {
+  sections: Section[];
+  startAnimation?: boolean;
+}) {
   const [scope, animate] = useAnimate();
 
   useEffect(() => {
@@ -19,11 +25,14 @@ export function Navigation({ sections, startAnimation = true }: { sections: Sect
   }, [animate, sections, startAnimation]);
 
   return (
-    <nav ref={scope} className="flex flex-col text-base font-mono items-end gap-1.5">
+    <nav
+      ref={scope}
+      className="flex flex-col text-base font-mono items-end gap-1.5"
+    >
       {sections.map((section, i) => (
         <div key={section.title} className="overflow-hidden">
           <span
-            className={`nav-item-${i} group relative overflow-hidden cursor-pointer block leading-none py-[0.15em]`}
+            className={`nav-item-${i} group relative overflow-hidden cursor-pointer block leading-none py-[0.15em] backdrop-blur-xl bg-background/10 px-1 rounded`}
             style={{ transform: "translateY(100%)" }}
           >
             {/* Original text — shoots upward and clips out on hover */}

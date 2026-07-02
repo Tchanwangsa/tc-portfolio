@@ -61,7 +61,10 @@ export function HeroText({
   }, [animate, startAnimation]);
 
   return (
-    <div ref={scope} className="flex flex-col items-start w-full gap-1.5 pb-2">
+    <div
+      ref={scope}
+      className="relative z-0 flex flex-col items-start w-full gap-1.5 pb-2"
+    >
       {/* LAST UPDATED — LINE — DATE */}
       <div className="flex gap-4 w-full justify-between items-center">
         <div className="overflow-hidden shrink-0">
@@ -94,39 +97,44 @@ export function HeroText({
         </div>
       </div>
 
-      {/* NAME */}
-      <div className="overflow-hidden w-full">
-        <h1
-          className="anim-name flex gap-8 text-4xl md:text-5xl lg:text-7xl font-bold"
-          style={{ transform: "translateY(100%)" }}
-        >
-          <div className="flex items-start gap-2">
-            <span>TANAT</span>
-            <Logo className="mt-2 w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-10" />
-          </div>
-          <span>CHANWANGSA</span>
-        </h1>
-      </div>
+      <div className="flex justify-between gap-4 w-full">
+        {/* NAME */}
+        <div className="overflow-hidden w-full">
+          <h1
+            className="anim-name flex gap-8 text-4xl md:text-5xl lg:text-7xl font-bold"
+            style={{ transform: "translateY(100%)" }}
+          >
+            <div className="flex items-start gap-2">
+              <span>TANAT</span>
+              <Logo className="mt-2 w-6 h-6 md:w-8 md:h-8 lg:w-10 lg:h-10" />
+            </div>
+            <span>CHANWANGSA</span>
+          </h1>
+        </div>
 
-      {/* ROLE + LOCATION */}
-      <p className="flex items-center gap-6 text-base md:text-lg lg:text-xl tracking-wider uppercase">
-        <span
-          className="anim-role"
-          style={{ opacity: 0, transform: "translateX(-24px)" }}
-        >
-          SOFTWARE ENGINEER
-        </span>
-        <span
-          className="anim-dot w-2 h-2 rounded-full bg-foreground"
-          style={{ opacity: 0 }}
-        />
-        <span
-          className="anim-location"
-          style={{ opacity: 0, transform: "translateX(-12px)" }}
-        >
-          MELBOURNE, BANGKOK
-        </span>
-      </p>
+        {/* ROLE + LOCATION */}
+        <div className="flex items-center gap-6 text-base md:text-lg lg:text-xl tracking-wider uppercase">
+          <span
+            className="flex flex-col items-end gap-1 anim-role uppercase whitespace-nowrap"
+            style={{ opacity: 0, transform: "translateX(-24px)" }}
+          >
+            <p>FULL-STACK</p>
+            <p>SWE</p>
+          </span>
+          <span
+            className="anim-dot w-2 h-2 rounded-full bg-foreground"
+            style={{ opacity: 0 }}
+          />
+
+          <span
+            className="flex flex-col gap-1 anim-location uppercase whitespace-nowrap"
+            style={{ opacity: 0, transform: "translateX(-24px)" }}
+          >
+            <p>MELBOURNE</p>
+            <p>BANGKOK</p>
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

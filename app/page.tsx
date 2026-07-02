@@ -15,6 +15,9 @@ const SECTIONS: Section[] = [
   {
     title: "VALUES",
   },
+  {
+    title: "CONTACT",
+  },
 ];
 
 export default function Home() {

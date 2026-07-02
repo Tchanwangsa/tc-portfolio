@@ -23,7 +23,7 @@ export function HeroContent({
         className="flex flex-col h-screen w-full gap-8 px-4 max-w-7xl mx-auto font-display"
       >
         {/* Weekly Stats */}
-        <div className="flex w-full py-4 uppercase">
+        <div className="relative flex w-full py-4 uppercase">
           <WeeklyStats startAnimation={introComplete} />
         </div>
 

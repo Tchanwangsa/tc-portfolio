@@ -1,7 +1,7 @@
 "use client";
 
 import { useAnimate } from "framer-motion";
-import { useEffect, useState, forwardRef } from "react";
+import { useEffect, useState, forwardRef, useRef } from "react";
 import { useScrollSpeedMultiplier } from "@/hooks/useScrollSpeedMultiplier";
 import { useScrollLock } from "@/hooks/useScrollLock";
 
@@ -12,16 +12,18 @@ const ROTATE_WORDS = [
   "WORK",
   "INTERESTING",
   "FUN",
+  "PREMIUM",
   "INTERACTIVE",
-  "EXPERIMENTAL",
   "USEFUL",
   "ENGAGING",
   "INNOVATIVE",
-  "CREATIVE",
   "EXCITING",
   "DYNAMIC",
   "IMMERSIVE",
   "CAPTIVATING",
+  "CREATIVE",
+  "INGENIOUS",
+  "EXPERIMENTAL",
 ];
 
 interface HeroVideoProps {
@@ -72,6 +74,7 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
           { y: ["30px", "0px"], opacity: [0, 1] },
           { duration: dur(0.35), ease: "easeOut" },
         );
+        // First Frame: 0.8s + 0.35s = 1.15s
 
         animate(
           ".video-bg",
@@ -85,6 +88,7 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
           { y: ["30px", "0px"], opacity: [0, 1] },
           { duration: dur(0.35), ease: "easeOut" },
         );
+        // Second Frame: 1.15s + 1.0s + 0.35s = 2.5s
 
         animate(
           ".video-bg",
@@ -106,6 +110,9 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
           { backgroundColor: "#fcd34d" },
           { duration: dur(0.4) },
         );
+
+        // Remove clip-path so 3D tilt isn't clipped at edges
+        cardRef.current?.parentElement?.style.setProperty("clip-path", "none");
 
         unlock();
         setIntroComplete(true);
@@ -155,44 +162,112 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
       };
     }, [introComplete, animate]);
 
+    // ── 3D tilt card (tracks cursor globally) ────────────────────────
+    const cardRef = useRef<HTMLDivElement>(null);
+    const MAX_TILT = 25;
+
+    useEffect(() => {
+      if (!introComplete) return;
+
+      const onMouseMove = (e: MouseEvent) => {
+        const card = cardRef.current;
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        // Normalise offset: how far the cursor is from the card centre,
+        // scaled by the card dimensions so ±0.5 at card edges.
+        const offsetX = (e.clientX - cx) / rect.width;
+        const offsetY = (e.clientY - cy) / rect.height;
+
+        // Clamp so distant cursor doesn't over-rotate
+        const clamp = (v: number, min: number, max: number) =>
+          Math.min(Math.max(v, min), max);
+        const nx = clamp(offsetX, -1, 1);
+        const ny = clamp(offsetY, -1, 1);
+
+        const ry = nx * MAX_TILT;
+        const rx = -ny * MAX_TILT;
+
+        const shadowX = ry * 1.5;
+        const shadowY = -rx * 1.5;
+        const shadowBlur = 20 + Math.abs(nx * 30) + Math.abs(ny * 30);
+
+        card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+        card.style.boxShadow = `${shadowX}px ${shadowY}px ${shadowBlur}px rgba(0,0,0,0.18)`;
+      };
+
+      window.addEventListener("mousemove", onMouseMove);
+      return () => window.removeEventListener("mousemove", onMouseMove);
+    }, [introComplete]);
+
     return (
       <div
         ref={scope}
-        className="flex-1 min-h-0 flex items-center justify-center w-full [container-type:size]"
+        className="flex-1 min-h-0 flex items-center justify-center w-full [container-type:size] relative z-20"
+        style={{ perspective: "1200px" }}
       >
         <div
           ref={ref}
-          className="video-outer relative z-10 aspect-2/1 w-[min(100%,calc(100cqh*2))] rounded-2xl overflow-hidden"
+          className="video-outer relative aspect-2/1 w-[min(100%,calc(100cqh*2))]"
           style={{ clipPath: "inset(0 100% 0 0)" }}
         >
           <div
-            className="video-bg w-full h-full"
-            style={{ backgroundColor: "#fcd34d" }}
-          />
+            ref={cardRef}
+            className="card-tilt relative w-full h-full rounded-2xl"
+            style={{
+              transformStyle: "preserve-3d",
+              transition: "transform 0.15s ease-out, box-shadow 0.15s ease-out",
+              boxShadow: "0px 8px 30px rgba(0,0,0,0.08)",
+              willChange: "transform",
+            }}
+          >
+            {/* Front face */}
+            <div
+              className="relative w-full h-full rounded-2xl"
+              style={{ backfaceVisibility: "hidden" }}
+            >
+              <div
+                className="video-bg absolute inset-0 rounded-2xl"
+                style={{ backgroundColor: "#fcd34d" }}
+              />
 
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 pointer-events-none text-background">
-            <div className="flex gap-3">
-              <span
-                className="intro-1 text-4xl md:text-5xl lg:text-6xl font-bold uppercase"
-                style={{ opacity: 0 }}
-              >
-                I LIKE
-              </span>
-              <span
-                className="intro-2 text-4xl md:text-5xl lg:text-6xl font-bold uppercase"
-                style={{ opacity: 0 }}
-              >
-                MAKING THINGS
-              </span>
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 pointer-events-none text-background">
+                <div className="flex gap-3">
+                  <span
+                    className="intro-1 text-4xl md:text-5xl lg:text-6xl font-bold uppercase"
+                    style={{ opacity: 0 }}
+                  >
+                    I LIKE
+                  </span>
+                  <span
+                    className="intro-2 text-4xl md:text-5xl lg:text-6xl font-bold uppercase"
+                    style={{ opacity: 0 }}
+                  >
+                    MAKING THINGS
+                  </span>
+                </div>
+                <div className="overflow-hidden">
+                  <span
+                    className="rotate-word block font-mono text-3xl md:text-4xl lg:text-5xl tracking-widest uppercase"
+                    style={{ opacity: 0 }}
+                  >
+                    {currentWord}
+                  </span>
+                </div>
+              </div>
             </div>
-            <div className="overflow-hidden">
-              <span
-                className="rotate-word block font-mono text-3xl md:text-4xl lg:text-5xl tracking-widest uppercase"
-                style={{ opacity: 0 }}
-              >
-                {currentWord}
-              </span>
-            </div>
+
+            {/* Back face */}
+            <div
+              className="absolute inset-0 rounded-2xl"
+              style={{
+                backfaceVisibility: "hidden",
+                transform: "rotateY(180deg)",
+                backgroundColor: "var(--foreground)",
+              }}
+            />
           </div>
         </div>
       </div>

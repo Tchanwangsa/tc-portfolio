@@ -35,31 +35,55 @@ export function useVideoTransition(
     const triggerEl = trigger.current;
     if (!videoEl || !landingEl || !triggerEl) return;
 
-    const videoRect = videoEl.getBoundingClientRect();
-    const landingRect = landingEl.getBoundingClientRect();
+    let tween: gsap.core.Tween;
 
-    const scaleTarget = landingRect.width / videoRect.width;
-    const deltaY =
-      landingRect.top +
-      landingRect.height / 2 -
-      (videoRect.top + videoRect.height / 2);
+    const build = () => {
+      // Kill previous tween if rebuilding after resize
+      if (tween) {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+        gsap.set(videoEl, { scale: 1, y: 0 });
+      }
 
-    const tween = gsap.to(videoEl, {
-      scale: scaleTarget,
-      y: deltaY,
-      force3D: true,
-      ease: "none",
-      scrollTrigger: {
-        trigger: triggerEl,
-        start: "bottom bottom",
-        end,
-        scrub: 0.4,
-      },
-    });
+      const videoRect = videoEl.getBoundingClientRect();
+      const landingRect = landingEl.getBoundingClientRect();
+
+      const scaleTarget = landingRect.width / videoRect.width;
+      const deltaY =
+        landingRect.top +
+        landingRect.height / 2 -
+        (videoRect.top + videoRect.height / 2);
+
+      tween = gsap.to(videoEl, {
+        scale: scaleTarget,
+        y: deltaY,
+        force3D: true,
+        ease: "none",
+        scrollTrigger: {
+          trigger: triggerEl,
+          start: "bottom bottom",
+          end,
+          scrub: 0.4,
+        },
+      });
+    };
+
+    build();
+
+    const onResize = () => {
+      // Debounce rebuild to avoid thrashing during drag-resize
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(build, 150);
+    };
+
+    let resizeTimer: number;
+    window.addEventListener("resize", onResize);
 
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      clearTimeout(resizeTimer);
+      window.removeEventListener("resize", onResize);
+      tween?.scrollTrigger?.kill();
+      tween?.kill();
     };
   }, [active, trigger, end]);
 
