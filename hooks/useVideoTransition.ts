@@ -99,6 +99,14 @@ export function useVideoTransition(
         },
         0,
       ).to(roundedEls, { borderRadius: 0, ease: "none" }, 0);
+
+      // The ScrollTrigger computes its progress when the (still empty)
+      // timeline is created, before the tweens above are added — so a
+      // rebuild while scrolled past the start would leave the card stuck at
+      // its from-state until the next scroll event. Sync the timeline to the
+      // current scroll position explicitly.
+      tl.scrollTrigger?.refresh();
+      tl.progress(tl.scrollTrigger?.progress ?? 0);
     };
 
     build();

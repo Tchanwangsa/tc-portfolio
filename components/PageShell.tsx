@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { flagReturnToLanding } from "@/lib/navState";
 
 /**
  * Shared shell for the placeholder subpages (projects / about).
@@ -23,7 +24,7 @@ export function PageShell({
           href="/"
           scroll={false}
           transitionTypes={["nav-down"]}
-          onNavigate={() => sessionStorage.setItem("return-to-landing", "1")}
+          onNavigate={flagReturnToLanding}
           aria-label="Back to home"
         >
           <Logo className="w-12 h-12" />
@@ -32,7 +33,7 @@ export function PageShell({
           href="/"
           scroll={false}
           transitionTypes={["nav-down"]}
-          onNavigate={() => sessionStorage.setItem("return-to-landing", "1")}
+          onNavigate={flagReturnToLanding}
           className="font-mono text-sm uppercase tracking-widest text-muted hover:text-foreground transition-colors"
         >
           [ Back home ]
