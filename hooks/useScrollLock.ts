@@ -12,13 +12,15 @@ export function useScrollLock() {
   const lock = useCallback(() => {
     if (lockedRef.current) return;
     lockedRef.current = true;
-    document.body.style.overflow = "hidden";
+    // Viewport scrolling lives on <html> (globals.css gives it an explicit
+    // overflow so body's clip isn't propagated) — lock it there.
+    document.documentElement.style.overflowY = "hidden";
   }, []);
 
   const unlock = useCallback(() => {
     if (!lockedRef.current) return;
     lockedRef.current = false;
-    document.body.style.overflow = "";
+    document.documentElement.style.overflowY = "";
   }, []);
 
   return { lock, unlock };

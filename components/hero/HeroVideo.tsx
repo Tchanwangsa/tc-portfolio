@@ -4,30 +4,19 @@ import { useAnimate } from "framer-motion";
 import { useEffect, useState, forwardRef, useRef } from "react";
 import { useScrollSpeedMultiplier } from "@/hooks/useScrollSpeedMultiplier";
 import { useScrollLock } from "@/hooks/useScrollLock";
-
-const ROTATE_WORDS = [
-  "HAPPEN",
-  "EYECATCHING",
-  "COME ALIVE",
-  "WORK",
-  "INTERESTING",
-  "FUN",
-  "PREMIUM",
-  "INTERACTIVE",
-  "USEFUL",
-  "ENGAGING",
-  "INNOVATIVE",
-  "EXCITING",
-  "DYNAMIC",
-  "IMMERSIVE",
-  "CAPTIVATING",
-  "CREATIVE",
-  "INGENIOUS",
-  "EXPERIMENTAL",
-];
+import { Section } from "@/app/page";
+import { Logo } from "@/components/Logo";
+import Link from "next/link";
 
 interface HeroVideoProps {
   onIntroComplete: () => void;
+  /** Cursor 3D tilt active. Disabled once scrolled to full-screen landing. */
+  tiltEnabled?: boolean;
+  /** Scroll transition finished — video fills screen. Blurs the video and
+   *  reveals the landing overlay (logo + nav buttons). */
+  settled?: boolean;
+  /** Sections rendered as landing overlay buttons */
+  sections?: Section[];
 }
 
 /**
@@ -38,16 +27,29 @@ interface HeroVideoProps {
  * scroll transition).
  */
 export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
-  function HeroVideo({ onIntroComplete }, ref) {
+  function HeroVideo(
+    { onIntroComplete, tiltEnabled = true, settled = false, sections = [] },
+    ref,
+  ) {
     const [scope, animate] = useAnimate();
     const [introComplete, setIntroComplete] = useState(false);
-    const [currentWord, setCurrentWord] = useState(ROTATE_WORDS[0]);
 
     const { lock, unlock } = useScrollLock();
     const speedRef = useScrollSpeedMultiplier(!introComplete);
 
     // ── Intro sequence ──────────────────────────────────────────────
     useEffect(() => {
+      // Already seen this session (e.g. returning from a subpage) — jump
+      // straight to the finished state, no scroll lock, no animation.
+      if (sessionStorage.getItem("hero-intro-seen")) {
+        animate(".video-outer", { clipPath: "inset(0 0% 0 0)" }, { duration: 0 });
+        animate(".intro-text", { y: "-100%" }, { duration: 0 });
+        cardRef.current?.parentElement?.style.setProperty("clip-path", "none");
+        setIntroComplete(true);
+        onIntroComplete();
+        return;
+      }
+
       lock();
 
       const wait = (ms: number) =>
@@ -76,11 +78,7 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
         );
         // First Frame: 0.8s + 0.35s = 1.15s
 
-        animate(
-          ".video-bg",
-          { backgroundColor: "#93c5fd" },
-          { duration: dur(1.0) },
-        );
+        animate(".video-bg", { backgroundColor: "#93c5fd" }, { duration: 0 });
         await wait(1000);
 
         await animate(
@@ -90,11 +88,7 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
         );
         // Second Frame: 1.15s + 1.0s + 0.35s = 2.5s
 
-        animate(
-          ".video-bg",
-          { backgroundColor: "#f9a8d4" },
-          { duration: dur(1.0) },
-        );
+        animate(".video-bg", { backgroundColor: "#f9a8d4" }, { duration: 0 });
         await wait(1000);
 
         await animate(
@@ -105,15 +99,20 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
 
         await wait(600);
 
-        animate(
-          ".video-bg",
-          { backgroundColor: "#fcd34d" },
-          { duration: dur(0.4) },
-        );
+        animate(".video-bg", { backgroundColor: "#fcd34d" }, { duration: 0 });
 
         // Remove clip-path so 3D tilt isn't clipped at edges
         cardRef.current?.parentElement?.style.setProperty("clip-path", "none");
 
+        // Slow, smooth slide-up — clipped by the wrapper so it vanishes at
+        // the top edge of the line. Runs while home animations load in.
+        animate(
+          ".intro-text",
+          { y: "-100%" },
+          { duration: 1.4, ease: [0.22, 1, 0.36, 1] },
+        );
+
+        sessionStorage.setItem("hero-intro-seen", "1");
         unlock();
         setIntroComplete(true);
         onIntroComplete();
@@ -126,48 +125,43 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
       };
     }, [animate, lock, unlock, speedRef, onIntroComplete]);
 
-    // ── Rotating word loop ──────────────────────────────────────────
+    // ── Sync video playback rate to scroll speed ─────────────────────
+    // While the intro is running, scrolling speeds up the animations via
+    // speedRef; match the video's playbackRate so it finishes in step.
+    const videoElRef = useRef<HTMLVideoElement>(null);
+
     useEffect(() => {
-      if (!introComplete) return;
-      let cancelled = false;
-      let index = 0;
+      const v = videoElRef.current;
+      if (!v) return;
 
-      const cycle = async () => {
-        while (!cancelled) {
-          await new Promise<void>((r) => setTimeout(r, 2000));
-          if (cancelled) break;
+      if (introComplete) {
+        v.playbackRate = 1;
+        return;
+      }
 
-          index = (index + 1) % ROTATE_WORDS.length;
-
-          await animate(
-            ".rotate-word",
-            { y: "-110%" },
-            { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
-          );
-          if (cancelled) break;
-
-          setCurrentWord(ROTATE_WORDS[index]);
-
-          await animate(
-            ".rotate-word",
-            { y: ["110%", "0%"] },
-            { duration: 0.35, ease: [0.16, 1, 0.3, 1] },
-          );
-        }
+      let raf: number;
+      const tick = () => {
+        v.playbackRate = Math.min(Math.max(speedRef.current, 1), 5);
+        raf = requestAnimationFrame(tick);
       };
-
-      cycle();
-      return () => {
-        cancelled = true;
-      };
-    }, [introComplete, animate]);
+      raf = requestAnimationFrame(tick);
+      return () => cancelAnimationFrame(raf);
+    }, [introComplete, speedRef]);
 
     // ── 3D tilt card (tracks cursor globally) ────────────────────────
     const cardRef = useRef<HTMLDivElement>(null);
     const MAX_TILT = 25;
 
     useEffect(() => {
-      if (!introComplete) return;
+      if (!introComplete || !tiltEnabled) {
+        // Reset the card flat when tilt is disabled (e.g. at full screen).
+        const card = cardRef.current;
+        if (card && !tiltEnabled) {
+          card.style.transform = "rotateX(0deg) rotateY(0deg)";
+          card.style.boxShadow = "0px 8px 30px rgba(0,0,0,0.08)";
+        }
+        return;
+      }
 
       const onMouseMove = (e: MouseEvent) => {
         const card = cardRef.current;
@@ -200,7 +194,7 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
 
       window.addEventListener("mousemove", onMouseMove);
       return () => window.removeEventListener("mousemove", onMouseMove);
-    }, [introComplete]);
+    }, [introComplete, tiltEnabled]);
 
     return (
       <div
@@ -210,7 +204,7 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
       >
         <div
           ref={ref}
-          className="video-outer relative aspect-2/1 w-[min(100%,calc(100cqh*2))]"
+          className="video-outer relative shrink-0 grow-0 aspect-2/1 w-[min(100%,calc(100cqh*2))]"
           style={{ clipPath: "inset(0 100% 0 0)" }}
         >
           <div
@@ -233,28 +227,85 @@ export const HeroVideo = forwardRef<HTMLDivElement, HeroVideoProps>(
                 style={{ backgroundColor: "#fcd34d" }}
               />
 
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 pointer-events-none text-background">
-                <div className="flex gap-3">
-                  <span
-                    className="intro-1 text-4xl md:text-5xl lg:text-6xl font-bold uppercase"
-                    style={{ opacity: 0 }}
-                  >
-                    I LIKE
-                  </span>
-                  <span
-                    className="intro-2 text-4xl md:text-5xl lg:text-6xl font-bold uppercase"
-                    style={{ opacity: 0 }}
-                  >
-                    MAKING THINGS
-                  </span>
-                </div>
+              {/* Hero video (2:1) — autoplay, muted, infinite loop */}
+              <video
+                ref={videoElRef}
+                className="absolute inset-0 w-full h-full object-cover rounded-2xl"
+                style={{
+                  filter: settled ? "blur(14px)" : "none",
+                  transform: settled ? "scale(1.06)" : "none",
+                  transition: "filter 0.7s ease, transform 0.7s ease",
+                }}
+                src="/intro_vid.mp4"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+              />
+
+              {/* Scrim — keeps white text legible over any video frame */}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-black/55 via-black/20 to-black/10 pointer-events-none" />
+
+              <div
+                className="absolute inset-0 flex items-center justify-center pointer-events-none text-white"
+                style={{ textShadow: "0 2px 14px rgba(0,0,0,0.45)" }}
+              >
+                {/* Clip to the text's own bounds so the flip-away disappears
+                    exactly at the top edge of the line, not the card top. */}
                 <div className="overflow-hidden">
-                  <span
-                    className="rotate-word block font-mono text-3xl md:text-4xl lg:text-5xl tracking-widest uppercase"
-                    style={{ opacity: 0 }}
-                  >
-                    {currentWord}
-                  </span>
+                  <div className="intro-text flex flex-col items-center gap-1">
+                    <div className="flex gap-3">
+                      <span
+                        className="intro-1 text-4xl md:text-5xl lg:text-6xl font-bold uppercase"
+                        style={{ opacity: 0 }}
+                      >
+                        I LIKE
+                      </span>
+                      <span
+                        className="intro-2 text-4xl md:text-5xl lg:text-6xl font-bold uppercase"
+                        style={{ opacity: 0 }}
+                      >
+                        MAKING THINGS
+                      </span>
+                    </div>
+                    <span
+                      className="rotate-word block font-mono text-3xl md:text-4xl lg:text-5xl tracking-widest uppercase"
+                      style={{ opacity: 0 }}
+                    >
+                      HAPPEN
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Landing overlay — fades in once the scroll transition
+                  settles at full screen. Logo + blurb left, nav buttons
+                  right. */}
+              <div
+                className={`absolute inset-0 rounded-2xl flex items-center justify-between gap-8 px-[7%] bg-black/30 text-white transition-opacity duration-700 ${
+                  settled ? "opacity-100" : "opacity-0 pointer-events-none"
+                }`}
+              >
+                <div className="flex flex-col gap-4">
+                  <Logo className="w-16 h-16 md:w-20 md:h-20" />
+                  <p className="max-w-xs font-mono text-sm md:text-base text-white/80">
+                    I design and build playful, motion-driven things for the
+                    web.
+                  </p>
+                </div>
+
+                <div className="flex flex-col items-stretch gap-4">
+                  {sections.map((section) => (
+                    <Link
+                      key={section.title}
+                      href={section.href ?? "#"}
+                      transitionTypes={["nav-up"]}
+                      className="text-center font-mono text-sm uppercase tracking-widest border border-white/60 rounded-full px-10 py-3 bg-white/10 backdrop-blur-sm transition-colors duration-300 hover:bg-white hover:text-black"
+                    >
+                      {section.title}
+                    </Link>
+                  ))}
                 </div>
               </div>
             </div>

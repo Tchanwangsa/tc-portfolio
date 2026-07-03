@@ -11,18 +11,26 @@ interface VideoTransitionOptions {
   trigger: React.RefObject<HTMLElement | null>;
   /** ScrollTrigger end position (default: "bottom 20%") */
   end?: string;
+  /**
+   * Fires when the transition settles at the landing (full screen) — `true`
+   * once scroll passes `end`, `false` when scrolled back up before it.
+   */
+  onSettledChange?: (settled: boolean) => void;
 }
 
 /**
- * Scales and translates a source element to perfectly overlay a target
- * landing element as the user scrolls. Both elements must maintain the
- * same aspect ratio for a seamless transition.
+ * Morphs a source element's real box (width/height) and translates it to
+ * exactly overlay a target landing element as the user scrolls. Because the
+ * box dimensions change (rather than a uniform transform scale), an inner
+ * `object-cover` video re-crops each frame — the card fits the landing box
+ * exactly regardless of the viewport aspect ratio, with no distortion.
+ * Rounded corners flatten to 0 over the same scroll range.
  *
  * Returns refs to attach to the video and landing elements.
  */
 export function useVideoTransition(
   active: boolean,
-  { trigger, end = "bottom 20%" }: VideoTransitionOptions,
+  { trigger, end = "bottom 20%", onSettledChange }: VideoTransitionOptions,
 ) {
   const videoRef = useRef<HTMLDivElement>(null);
   const landingRef = useRef<HTMLDivElement>(null);
@@ -35,37 +43,62 @@ export function useVideoTransition(
     const triggerEl = trigger.current;
     if (!videoEl || !landingEl || !triggerEl) return;
 
-    let tween: gsap.core.Tween;
+    const roundedEls = Array.from(
+      videoEl.querySelectorAll<HTMLElement>(".rounded-2xl"),
+    );
+
+    let tl: gsap.core.Timeline;
 
     const build = () => {
-      // Kill previous tween if rebuilding after resize
-      if (tween) {
-        tween.scrollTrigger?.kill();
-        tween.kill();
-        gsap.set(videoEl, { scale: 1, y: 0 });
+      // Kill previous timeline if rebuilding after resize
+      if (tl) {
+        tl.scrollTrigger?.kill();
+        tl.kill();
+        gsap.set(videoEl, { clearProps: "width,height,x,y" });
+        gsap.set(roundedEls, { clearProps: "borderRadius" });
       }
 
       const videoRect = videoEl.getBoundingClientRect();
       const landingRect = landingEl.getBoundingClientRect();
 
-      const scaleTarget = landingRect.width / videoRect.width;
+      // The card stays flex-centered while its box grows, so its layout
+      // centre is stable; x/y only needs to cover the centre-to-centre delta.
+      const deltaX =
+        landingRect.left +
+        landingRect.width / 2 -
+        (videoRect.left + videoRect.width / 2);
       const deltaY =
         landingRect.top +
         landingRect.height / 2 -
         (videoRect.top + videoRect.height / 2);
 
-      tween = gsap.to(videoEl, {
-        scale: scaleTarget,
-        y: deltaY,
-        force3D: true,
-        ease: "none",
+      tl = gsap.timeline({
         scrollTrigger: {
           trigger: triggerEl,
           start: "bottom bottom",
           end,
           scrub: 0.4,
+          onLeave: () => onSettledChange?.(true),
+          onEnterBack: () => onSettledChange?.(false),
+          // Sync settled state when the trigger initializes/rebuilds while
+          // already past the end (e.g. returning from a subpage scrolled to
+          // the landing)
+          onRefresh: (self) => onSettledChange?.(self.progress >= 1),
         },
       });
+
+      tl.fromTo(
+        videoEl,
+        { width: videoRect.width, height: videoRect.height, x: 0, y: 0 },
+        {
+          width: landingRect.width,
+          height: landingRect.height,
+          x: deltaX,
+          y: deltaY,
+          ease: "none",
+        },
+        0,
+      ).to(roundedEls, { borderRadius: 0, ease: "none" }, 0);
     };
 
     build();
@@ -82,10 +115,12 @@ export function useVideoTransition(
     return () => {
       clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
-      tween?.scrollTrigger?.kill();
-      tween?.kill();
+      tl?.scrollTrigger?.kill();
+      tl?.kill();
+      gsap.set(videoEl, { clearProps: "width,height,x,y" });
+      gsap.set(roundedEls, { clearProps: "borderRadius" });
     };
-  }, [active, trigger, end]);
+  }, [active, trigger, end, onSettledChange]);
 
   return { videoRef, landingRef };
 }

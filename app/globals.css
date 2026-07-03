@@ -15,8 +15,83 @@
   --font-display: var(--font-roboto-condensed);
 }
 
+/* Keep viewport scrolling on <html> so body's clip is NOT propagated up */
+html {
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  /* The video card's real box grows to viewport size during the scroll
+     morph; clip so that layout overflow never adds scrollbars or extra
+     scrollable height past the landing section */
+  overflow: clip;
+}
+
+/* ── Sheet page transitions (home ⇄ projects/about) ─────────────────────
+   Forward ("nav-up"): both pages move as one sheet — home slides up and
+   out, the subpage follows from below.
+   Back ("nav-down"): the subpage holds still while home slides down over
+   it from above. */
+
+:root {
+  --sheet-duration: 800ms;
+  --sheet-ease: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+::view-transition-old(.sheet-up-out) {
+  animation: var(--sheet-duration) var(--sheet-ease) both sheet-slide-up-out;
+}
+::view-transition-new(.sheet-up-in) {
+  animation: var(--sheet-duration) var(--sheet-ease) both sheet-slide-up-in;
+}
+::view-transition-new(.sheet-home-in) {
+  animation: var(--sheet-duration) var(--sheet-ease) both sheet-slide-down-in;
+}
+/* Incoming home renders above the held subpage */
+::view-transition-group(.sheet-home-in) {
+  z-index: 10;
+}
+::view-transition-old(.sheet-hold) {
+  animation: var(--sheet-duration) step-end both sheet-hold;
+}
+
+/* Suppress the default root crossfade during sheet navigations */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0s;
+}
+
+@keyframes sheet-slide-up-out {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes sheet-slide-up-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-slide-down-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes sheet-hold {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

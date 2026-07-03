@@ -27,7 +27,7 @@ export function Navigation({
   return (
     <nav
       ref={scope}
-      className="flex flex-col text-base font-mono items-end gap-1.5"
+      className="flex flex-row text-base font-mono items-end gap-1.5"
     >
       {sections.map((section, i) => (
         <div key={section.title} className="overflow-hidden">
