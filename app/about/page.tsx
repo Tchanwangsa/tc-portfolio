@@ -1,5 +1,5 @@
-import { PageShell } from "@/components/PageShell";
 import { ViewTransition } from "@/components/ViewTransition";
+import { FlightJourney } from "@/components/about/FlightJourney";
 
 export default function AboutPage() {
   return (
@@ -8,8 +8,8 @@ export default function AboutPage() {
       exit={{ "nav-down": "sheet-hold", default: "none" }}
       default="none"
     >
-      <div>
-        <PageShell title="About me" />
+      <div className="bg-foreground text-white min-h-screen">
+        <FlightJourney />
       </div>
     </ViewTransition>
   );

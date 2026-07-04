@@ -21,10 +21,10 @@ export function LandingOverlay({
     >
       <div className="flex flex-col gap-4 items-center">
         <Logo bare className="w-16 h-16 md:w-20 md:h-20" />
-        <p className="max-w-xs font-sans text-sm md:text-base text-white/80 text-justify">
+        <p className="max-w-xs font-sans text-md md:text-lg font-medium text-white/80 text-justify [text-align-last:justify]">
           Welcome to my portfolio! I&#39;m a passionate developer who has built
           vatiety of projects currently taking a strong interest in AI. Click on
-          the links to find out more about what I do!
+          the links to find out more about my projects!
         </p>
       </div>
 
