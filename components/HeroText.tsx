@@ -13,6 +13,11 @@ export function HeroText({
 
   useEffect(() => {
     if (!startAnimation) return;
+    // The sequence awaits between steps; if the hero unmounts mid-run (e.g. a
+    // page navigation), scope.current becomes null and framer's selector
+    // animate() would call querySelectorAll on it. Bail on any step that
+    // resolves after teardown.
+    let cancelled = false;
     const run = async () => {
       // 1. Name flips upwards + line draws simultaneously
       await Promise.all([
@@ -22,6 +27,7 @@ export function HeroText({
           { duration: 0.7, ease: [0.16, 1, 0.3, 1] },
         ),
       ]);
+      if (cancelled || !scope.current) return;
 
       // 2.2 Software engineer shoots in from left
       await animate(
@@ -29,14 +35,19 @@ export function HeroText({
         { x: ["-24px", "0px"], opacity: [0, 1] },
         { duration: 0.4, ease: "easeOut" },
       );
+      if (cancelled || !scope.current) return;
 
       // 200ms delay, then dot + location pop in
       await new Promise<void>((r) => setTimeout(r, 200));
+      if (cancelled || !scope.current) return;
       animate(".anim-arrow", { opacity: [0, 1] }, { duration: 0.2 });
     };
 
     run();
-  }, [animate, startAnimation]);
+    return () => {
+      cancelled = true;
+    };
+  }, [animate, scope, startAnimation]);
 
   return (
     <div

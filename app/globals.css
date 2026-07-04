@@ -65,19 +65,25 @@ body {
   animation-duration: 0s;
 }
 
+/* Translate by one viewport (100dvh), NOT 100% — a percentage resolves to the
+   captured element's own height, and each page snapshot is taller than the
+   screen, so 100% would shove the incoming page a whole document-height below
+   the fold and it would only slide in during the last moment, leaving a white
+   gap where the outgoing page has already left. One viewport keeps both
+   snapshots travelling together as one flush sheet. */
 @keyframes sheet-slide-up-out {
   to {
-    transform: translateY(-100%);
+    transform: translateY(-100dvh);
   }
 }
 @keyframes sheet-slide-up-in {
   from {
-    transform: translateY(100%);
+    transform: translateY(100dvh);
   }
 }
 @keyframes sheet-slide-down-in {
   from {
-    transform: translateY(-100%);
+    transform: translateY(-100dvh);
   }
 }
 @keyframes sheet-hold {
