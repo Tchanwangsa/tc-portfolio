@@ -2,7 +2,7 @@
 
 import { MILESTONES } from "./flight/flightData";
 import { useFlightJourney } from "./flight/useFlightJourney";
-import { FlightHeader } from "./flight/FlightHeader";
+import { SubpageHeader } from "@/components/SubpageHeader";
 import { FlightCanvas } from "./flight/FlightCanvas";
 import { IntroCard } from "./flight/IntroCard";
 import { MilestoneCards } from "./flight/MilestoneCards";
@@ -21,7 +21,7 @@ export function FlightJourney() {
 
   return (
     <section ref={sectionRef} className="relative w-full bg-foreground">
-      <FlightHeader />
+      <SubpageHeader backHref="/about" backLabel="Back to about" />
       <FlightCanvas
         pathRef={pathRef}
         planeRef={planeRef}
