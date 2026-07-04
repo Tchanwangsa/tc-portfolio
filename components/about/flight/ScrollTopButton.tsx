@@ -1,5 +1,7 @@
 "use client";
 
+import { ChevronsUp } from "lucide-react";
+
 /**
  * Transparent "scroll to top" button — fades in only at the very end of the
  * journey (revealed) and smooth-scrolls the page back to the top.
@@ -15,7 +17,7 @@ export function ScrollTopButton({ revealed }: { revealed: boolean }) {
           : "opacity-0 translate-y-8 pointer-events-none"
       }`}
     >
-      Scroll to top
+      Scroll to top <ChevronsUp className="inline-block w-4 h-4" />
     </button>
   );
 }
