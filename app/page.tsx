@@ -1,11 +1,7 @@
 import { PageContent } from "@/components/PageContent";
 import { ViewTransition } from "@/components/ViewTransition";
-
-export interface Section {
-  title: string;
-  href?: string;
-  ref?: React.RefObject<HTMLDivElement>; // Ref (for scrolling, later)
-}
+import { SHEET_ROOT } from "@/lib/sheetTransitions";
+import { Section } from "@/lib/sections";
 
 const SECTIONS: Section[] = [
   {
@@ -20,11 +16,7 @@ const SECTIONS: Section[] = [
 
 export default function Home() {
   return (
-    <ViewTransition
-      enter={{ "nav-down": "sheet-home-in", default: "none" }}
-      exit={{ "nav-up": "sheet-up-out", default: "none" }}
-      default="none"
-    >
+    <ViewTransition {...SHEET_ROOT}>
       <div>
         <PageContent sections={SECTIONS} />
       </div>

@@ -1,13 +1,10 @@
 import { ViewTransition } from "@/components/ViewTransition";
 import { FlightJourney } from "@/components/about/FlightJourney";
+import { SHEET_LEAF } from "@/lib/sheetTransitions";
 
 export default function JourneyPage() {
   return (
-    <ViewTransition
-      enter={{ "nav-up": "sheet-up-in", default: "none" }}
-      exit={{ "nav-down": "sheet-hold", default: "none" }}
-      default="none"
-    >
+    <ViewTransition {...SHEET_LEAF}>
       <div className="bg-foreground text-white min-h-screen">
         <FlightJourney />
       </div>

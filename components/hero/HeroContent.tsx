@@ -2,7 +2,7 @@ import { HeroBrand } from "../HeroBrand";
 import { HeroText } from "../HeroText";
 import { HeroVideo } from "../hero/HeroVideo";
 import { Navigation } from "../Navigation";
-import { Section } from "@/app/page";
+import { Section } from "@/lib/sections";
 import { useVideoTransition } from "@/hooks/useVideoTransition";
 import { useCallback, useRef, useState } from "react";
 

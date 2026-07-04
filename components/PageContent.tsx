@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useState } from "react";
-import { Section } from "@/app/page";
+import { Section } from "@/lib/sections";
 import { HeroContent } from "./hero/HeroContent";
 import { consumeReturnToLanding, markIntroSeen } from "@/lib/navState";
 

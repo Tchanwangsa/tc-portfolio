@@ -4,7 +4,7 @@ import { forwardRef, useRef } from "react";
 import { useHeroIntro } from "@/hooks/useHeroIntro";
 import { useCardTilt } from "@/hooks/useCardTilt";
 import { useVideoPlaybackSync } from "@/hooks/useVideoPlaybackSync";
-import { Section } from "@/app/page";
+import { Section } from "@/lib/sections";
 import { IntroText } from "./IntroText";
 import { LandingOverlay } from "./LandingOverlay";
 
