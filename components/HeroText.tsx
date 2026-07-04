@@ -2,7 +2,6 @@
 
 import { useAnimate } from "framer-motion";
 import { useEffect } from "react";
-import { Logo } from "./Logo";
 import { ArrowDown } from "lucide-react";
 
 export function HeroText({
@@ -44,20 +43,20 @@ export function HeroText({
       ref={scope}
       className="relative z-0 flex flex-col items-end w-full gap-1.5 pb-2"
     >
-      <div className="flex justify-between gap-4 w-full">
-        {/* NAME */}
+      <div className="flex justify-between items-end gap-4 w-full">
+        {/* STATUS LINE */}
         <div className="overflow-hidden w-full">
           <h1
-            className="anim-name flex gap-4 text-4xl md:text-5xl lg:text-7xl font-black"
+            className="anim-name font-sans flex flex-col text-1xl md:text-2xl lg:text-3xl font-black leading-none"
             style={{ transform: "translateY(100%)" }}
           >
-            <Logo className="w-16 h-16" />
-            <span>TCHANWANGSA</span>
+            <span>STUDENT DEVELOPER</span>
+            <span>PASSIONATE ABOUT AI SOLUTIONS</span>
           </h1>
         </div>
 
-        {/* ROLE + LOCATION */}
-        <div className="flex items-end gap-2 text-base md:text-lg lg:text-xl uppercase">
+        {/* SCROLL */}
+        <div className="flex items-end gap-2 text-base md:text-lg uppercase">
           <span
             className="flex flex-col items-end gap-1 anim-scroll uppercase whitespace-nowrap"
             style={{ opacity: 0, transform: "translateX(-24px)" }}

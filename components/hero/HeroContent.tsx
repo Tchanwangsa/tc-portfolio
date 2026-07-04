@@ -1,4 +1,4 @@
-import { WeeklyStats } from "../WeeklyStats";
+import { HeroBrand } from "../HeroBrand";
 import { HeroText } from "../HeroText";
 import { HeroVideo } from "../hero/HeroVideo";
 import { Navigation } from "../Navigation";
@@ -29,9 +29,9 @@ export function HeroContent({
         ref={heroRef}
         className="flex flex-col h-screen w-full gap-8 px-4 max-w-7xl mx-auto font-display"
       >
-        {/* Weekly Stats + Navigation — same row */}
-        <div className="relative flex w-full items-start justify-between py-4 uppercase">
-          <WeeklyStats startAnimation={introComplete} />
+        {/* Brand + Navigation — same row */}
+        <div className="relative flex w-full items-center justify-between py-4 uppercase">
+          <HeroBrand startAnimation={introComplete} />
           <Navigation sections={sections} startAnimation={introComplete} />
         </div>
 
