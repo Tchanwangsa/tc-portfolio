@@ -18,7 +18,7 @@ export function HeroBrand({
       >
         <Logo className="w-10 h-10" />
         <span className="font-sans text-4xl md:text-5xl font-black tracking-tight">
-          TC25
+          TCHANWANGSA
         </span>
       </div>
     </div>
