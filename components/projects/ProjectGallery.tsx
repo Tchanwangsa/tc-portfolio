@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   motion,
   useMotionTemplate,
@@ -37,11 +37,18 @@ interface ColumnConfig {
   fadeIn: boolean;
 }
 
+// Final stops land before ~0.72 so every column is out of frame with
+// scroll to spare — the closing panel fades into that cleared viewport.
 const COLUMNS: ColumnConfig[] = [
-  { top: 0, stops: [0, 0.25, 1], entry: [100, 88], velFactor: 2, fadeIn: true },
-  { top: 8, stops: [0, 0.1, 0.85], entry: [96, 52], velFactor: 7, fadeIn: false },
-  { top: 4, stops: [0, 0.18, 0.93], entry: [98, 74], velFactor: 4, fadeIn: true },
+  { top: 0, stops: [0, 0.22, 0.72], entry: [100, 88], velFactor: 2, fadeIn: true },
+  { top: 8, stops: [0, 0.1, 0.66], entry: [96, 52], velFactor: 7, fadeIn: false },
+  { top: 4, stops: [0, 0.16, 0.7], entry: [98, 74], velFactor: 4, fadeIn: true },
 ];
+
+/** Once the cards have cleared, the closing panel fades up into the same
+ * pinned viewport over this progress window — cards gone by ~0.72, panel
+ * fully in and resting by ~0.92. */
+const CLOSING_IN = [0.75, 0.92];
 
 /** Approximate vertical rhythm of one card (panel + caption + gap) and the
  * height of the card itself, in vh — used to locate each card's edges
@@ -85,9 +92,18 @@ function columnTravel(column: ColumnConfig, cardCount: number): number[] {
  * viewport until every card has left the top — no resting grid.
  * The title stays visible until the first card physically overlaps it;
  * each card fades from FADE_START_VH down to EXITED_OPACITY as its
- * bottom edge crosses out the top. Reduced motion renders a static grid.
+ * bottom edge crosses out the top. Once the cards clear, the optional
+ * `closing` slot fades up into the same pinned viewport, so the panel
+ * appears exactly where the cards vanished. Reduced motion renders a
+ * static grid with the closing slot beneath it.
  */
-export function ProjectGallery({ reducedMotion }: { reducedMotion: boolean }) {
+export function ProjectGallery({
+  reducedMotion,
+  closing,
+}: {
+  reducedMotion: boolean;
+  closing?: ReactNode;
+}) {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -142,6 +158,14 @@ export function ProjectGallery({ reducedMotion }: { reducedMotion: boolean }) {
   );
   const titleY = useTransform(enterProgress, [0.55, 0.85], ["4vh", "0vh"]);
 
+  // Closing panel reveal: fades up into the cleared viewport, and only
+  // captures pointer events once it is actually on screen.
+  const closingOpacity = useTransform(progress, CLOSING_IN, [0, 1]);
+  const closingY = useTransform(progress, CLOSING_IN, ["6vh", "0vh"]);
+  const closingPointer = useTransform(closingOpacity, (o) =>
+    o > 0.5 ? "auto" : "none",
+  );
+
   const [revealed, setRevealed] = useState(false);
   useMotionValueEvent(enterProgress, "change", (v) =>
     setRevealed(v > 0.6),
@@ -168,6 +192,7 @@ export function ProjectGallery({ reducedMotion }: { reducedMotion: boolean }) {
             </div>
           ))}
         </div>
+        {closing && <div className="px-[6vw] pb-[16vh]">{closing}</div>}
         <div className="relative h-[20vh]">
           <ScrollTopButton revealed />
         </div>
@@ -201,6 +226,20 @@ export function ProjectGallery({ reducedMotion }: { reducedMotion: boolean }) {
             />
           ))}
         </div>
+
+        {closing && (
+          <motion.div
+            style={{ opacity: closingOpacity }}
+            className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+          >
+            <motion.div
+              style={{ y: closingY, pointerEvents: closingPointer }}
+              className="w-full"
+            >
+              {closing}
+            </motion.div>
+          </motion.div>
+        )}
 
         <ScrollTopButton revealed={revealed} />
       </div>

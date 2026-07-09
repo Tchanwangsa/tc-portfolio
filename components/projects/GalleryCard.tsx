@@ -8,7 +8,7 @@ import type { GalleryProjectData } from "./galleryData";
 export function GalleryCard({ project }: { project: GalleryProjectData }) {
   return (
     <figure>
-      <div className="aspect-[3/2] w-full rounded-md border border-white/15 bg-white/10 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)]" />
+      <div className="aspect-[3/2] w-full rounded-md border border-white/15 bg-neutral-700 shadow-[0_30px_60px_-25px_rgba(0,0,0,0.6)]" />
       <figcaption className="mt-3 flex items-start justify-between gap-4">
         <h3 className="font-display text-xl font-black uppercase leading-none tracking-tight md:text-2xl">
           {project.name}
